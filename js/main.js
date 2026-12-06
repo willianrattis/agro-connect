@@ -1,6 +1,6 @@
 // Entry point — imports the core modules in dependency order so their
 // top-level side effects (Firebase init, the Sheet dialog wiring, the auth
-// dropdown/toast/session DOM wiring, getRedirectResult()) run before the
+// dropdown/toast/session DOM wiring) run before the
 // feature code inline in index.html executes.
 import "./core/firebase.js";
 import "./core/state.js";

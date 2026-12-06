@@ -4,7 +4,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
 import {
   getAuth, GoogleAuthProvider,
-  signInWithPopup, signInWithRedirect, getRedirectResult,
+  signInWithPopup,
   onAuthStateChanged, signOut,
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 import {
@@ -57,7 +57,7 @@ try {
 // Re-exported so auth.js / listeners.js / index.html's inline script don't
 // need a second import of the same CDN modules for the SDK functions they call.
 export {
-  signInWithPopup, signInWithRedirect, getRedirectResult,
+  signInWithPopup,
   onAuthStateChanged, signOut,
   doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp,
   collection, addDoc, query, where, orderBy, onSnapshot, getDocs, writeBatch,

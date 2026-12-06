@@ -1,5 +1,5 @@
 import {
-  signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged,
+  signInWithPopup, signOut, onAuthStateChanged,
   auth, googleProvider, db,
   doc, getDoc, setDoc, serverTimestamp, collection, query, where, getDocs,
 } from "./firebase.js";
@@ -9,9 +9,11 @@ import { isSharedSession, startFirestoreListeners, stopFirestoreListeners } from
     // =====================================================
     // 9. Auth — Google sign-in / session-aware UI
     // =====================================================
-    // Desktop uses a popup; mobile (or coarse pointers, e.g. DevTools device
-    // mode) falls back to a full-page redirect, which popups handle poorly.
-    const isMobile = window.matchMedia("(max-width: 767px), (pointer: coarse)").matches;
+    // Popup on every device. signInWithRedirect is NOT used: the app is served
+    // from willianrattis.com while authDomain is *.firebaseapp.com, and browsers
+    // that partition third-party storage (Chrome, Safari, Firefox) drop the
+    // redirect result — the user lands back signed out with no error.
+    // https://firebase.google.com/docs/auth/web/redirect-best-practices
 
     const signinButtons = document.querySelectorAll("[data-action='signin']");
     const avatarWrap = document.getElementById("avatar-wrap");
@@ -59,16 +61,8 @@ import { isSharedSession, startFirestoreListeners, stopFirestoreListeners } from
     // --- Sign in / out ---
     async function signIn() {
       try {
-        if (isMobile) {
-          await signInWithRedirect(auth, googleProvider);
-        } else {
-          await signInWithPopup(auth, googleProvider);
-        }
+        await signInWithPopup(auth, googleProvider);
       } catch (err) {
-        // A blocked popup is recoverable — retry once via redirect.
-        if (err?.code === "auth/popup-blocked") {
-          try { await signInWithRedirect(auth, googleProvider); return; } catch { /* fall through */ }
-        }
         // Silent, self-inflicted cancellations don't deserve a toast.
         if (err?.code !== "auth/cancelled-popup-request" && err?.code !== "auth/popup-closed-by-user") {
           showToast(friendlyAuthError(err?.code));
@@ -151,12 +145,6 @@ import { isSharedSession, startFirestoreListeners, stopFirestoreListeners } from
     export function updateSharedSessionBadge() {
       menuSharedBadge.hidden = !isSharedSession();
     }
-
-    // --- Complete any redirect-based sign-in on load ---
-    getRedirectResult(auth).catch((err) => {
-      showToast(friendlyAuthError(err?.code));
-      console.warn("[Agro Connect] Redirect result error:", err?.code ?? err);
-    });
 
     export function initialOf(user) {
       const src = (user.displayName || user.email || "?").trim();
